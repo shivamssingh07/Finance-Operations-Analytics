@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "finance-analytics"
+version = "2.0.0"
+description = "End-to-end financial operations analytics: revenue forecasting, churn prediction, RFM segmentation, cohort retention, CLV, and profitability analysis for a SaaS business."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Shivam" }]
+keywords = [
+    "data-analytics", "finance", "churn-prediction", "revenue-forecasting",
+    "rfm-segmentation", "cohort-analysis", "customer-lifetime-value",
+    "machine-learning", "streamlit", "python",
+]
+
+[tool.setuptools.packages.find]
+include = ["finance_analytics*"]
+
+[tool.black]
+line-length = 120
+target-version = ["py310"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.mypy]
+python_version = "3.10"
+ignore_missing_imports = true
+warn_unused_ignores = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-v --cov=finance_analytics --cov-report=term-missing"

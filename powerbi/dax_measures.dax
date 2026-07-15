@@ -1,0 +1,192 @@
+// =============================================================================
+// DAX MEASURES — Finance Analytics Power BI Model
+// =============================================================================
+// Organized into a "_Measures" display folder per category (set via the
+// Properties pane → Display Folder after pasting). Paste each block into
+// Modeling → New Measure.
+
+// -----------------------------------------------------------------------------
+// REVENUE MEASURES
+// -----------------------------------------------------------------------------
+
+Total Revenue =
+SUM ( fact_transactions[amount] )
+
+Current MRR =
+CALCULATE (
+    SUM ( dim_customer[mrr] ),
+    dim_customer[is_churned] = FALSE
+)
+
+Current ARR =
+[Current MRR] * 12
+
+Avg Revenue Per Account =
+DIVIDE ( [Total Revenue], DISTINCTCOUNT ( fact_transactions[customer_id] ) )
+
+Revenue MTD =
+TOTALMTD ( [Total Revenue], dim_date[Date] )
+
+Revenue Prior Month =
+CALCULATE ( [Total Revenue], DATEADD ( dim_date[Date], -1, MONTH ) )
+
+MoM Revenue Growth % =
+DIVIDE ( [Total Revenue] - [Revenue Prior Month], [Revenue Prior Month] )
+
+Revenue Prior Year =
+CALCULATE ( [Total Revenue], SAMEPERIODLASTYEAR ( dim_date[Date] ) )
+
+YoY Revenue Growth % =
+DIVIDE ( [Total Revenue] - [Revenue Prior Year], [Revenue Prior Year] )
+
+Rolling 3M Avg Revenue =
+AVERAGEX (
+    DATESINPERIOD ( dim_date[Date], MAX ( dim_date[Date] ), -3, MONTH ),
+    [Total Revenue]
+)
+
+Cumulative Revenue =
+CALCULATE (
+    [Total Revenue],
+    FILTER ( ALLSELECTED ( dim_date[Date] ), dim_date[Date] <= MAX ( dim_date[Date] ) )
+)
+
+// -----------------------------------------------------------------------------
+// CUSTOMER MEASURES
+// -----------------------------------------------------------------------------
+
+Total Customers =
+DISTINCTCOUNT ( dim_customer[customer_id] )
+
+Active Customers =
+CALCULATE ( [Total Customers], dim_customer[is_churned] = FALSE )
+
+Churned Customers =
+CALCULATE ( [Total Customers], dim_customer[is_churned] = TRUE )
+
+Churn Rate % =
+DIVIDE ( [Churned Customers], [Total Customers] )
+
+New Customers (Period) =
+CALCULATE (
+    DISTINCTCOUNT ( dim_customer[customer_id] ),
+    USERELATIONSHIP ( dim_customer[signup_date], dim_date[Date] )
+)
+// NOTE: requires an additional inactive relationship dim_date[Date] -> dim_customer[signup_date];
+// add it in Model view as an inactive relationship, then this measure activates it via USERELATIONSHIP.
+
+Avg Customer Lifetime (Months) =
+AVERAGEX ( dim_customer, dim_customer[lifetime_months] )
+
+// -----------------------------------------------------------------------------
+// CUSTOMER VALUE (CLV) MEASURES
+// -----------------------------------------------------------------------------
+
+Avg CLV =
+AVERAGEX ( dim_customer, dim_customer[clv] )
+
+Median CLV =
+MEDIANX ( dim_customer, dim_customer[clv] )
+
+Estimated CAC =
+500   // static business assumption; replace with an actual CAC table/measure if available
+
+CLV to CAC Ratio =
+DIVIDE ( [Avg CLV], [Estimated CAC] )
+
+Avg Payback Period (Months) =
+DIVIDE ( [Estimated CAC], DIVIDE ( [Current MRR], [Active Customers] ) )
+
+// -----------------------------------------------------------------------------
+// CHURN RISK MEASURES (from fact_churn_score, the ML model's output)
+// -----------------------------------------------------------------------------
+
+At Risk Customers =
+CALCULATE (
+    DISTINCTCOUNT ( fact_churn_score[customer_id] ),
+    fact_churn_score[is_at_risk] = TRUE
+)
+
+At Risk MRR =
+CALCULATE (
+    SUM ( dim_customer[mrr] ),
+    fact_churn_score[is_at_risk] = TRUE
+)
+
+At Risk Annual Revenue =
+[At Risk MRR] * 12
+
+Avg Churn Probability =
+AVERAGEX ( fact_churn_score, fact_churn_score[churn_probability] )
+
+Critical Risk Customers =
+CALCULATE (
+    DISTINCTCOUNT ( fact_churn_score[customer_id] ),
+    fact_churn_score[risk_category] = "Critical"
+)
+
+// -----------------------------------------------------------------------------
+// RFM MEASURES (from fact_rfm)
+// -----------------------------------------------------------------------------
+
+Champions Count =
+CALCULATE (
+    DISTINCTCOUNT ( fact_rfm[customer_id] ),
+    fact_rfm[customer_segment] = "Champions"
+)
+
+At Risk High Value Count =
+CALCULATE (
+    DISTINCTCOUNT ( fact_rfm[customer_id] ),
+    fact_rfm[customer_segment] = "At Risk (High Value)"
+)
+
+// -----------------------------------------------------------------------------
+// PROFITABILITY MEASURES
+// -----------------------------------------------------------------------------
+
+Gross Margin % =
+SWITCH (
+    SELECTEDVALUE ( dim_customer[segment] ),
+    "Enterprise", 0.78,
+    "Mid-Market", 0.72,
+    "Small Business", 0.65,
+    "Startup", 0.60,
+    0.65
+)
+
+Estimated Gross Profit =
+[Total Revenue] * [Gross Margin %]
+
+// -----------------------------------------------------------------------------
+// DYNAMIC TITLES (used in visual "Title" field via a measure binding)
+// -----------------------------------------------------------------------------
+
+Dynamic Title - Revenue Trend =
+"Revenue Trend — " & FORMAT ( MIN ( dim_date[Date] ), "MMM YYYY" )
+    & " to " & FORMAT ( MAX ( dim_date[Date] ), "MMM YYYY" )
+
+Dynamic Title - Churn =
+"Churn Rate: " & FORMAT ( [Churn Rate %], "0.0%" )
+    & " (" & FORMAT ( [Churned Customers], "#,0" ) & " of "
+    & FORMAT ( [Total Customers], "#,0" ) & " customers)"
+
+// -----------------------------------------------------------------------------
+// KPI STATUS / CONDITIONAL FORMATTING HELPERS
+// -----------------------------------------------------------------------------
+
+Churn Rate Status Color =
+SWITCH (
+    TRUE (),
+    [Churn Rate %] > 0.15, "#EF4444",   // red  — danger
+    [Churn Rate %] > 0.10, "#F59E0B",   // amber — warning
+    "#10B981"                            // green — healthy
+)
+
+CLV CAC Status Color =
+SWITCH (
+    TRUE (),
+    [CLV to CAC Ratio] >= 3, "#10B981",
+    [CLV to CAC Ratio] >= 1, "#F59E0B",
+    "#EF4444"
+)

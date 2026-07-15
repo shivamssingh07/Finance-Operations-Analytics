@@ -1,0 +1,53 @@
+# Byte-compiled / cache
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments
+venv/
+.venv/
+env/
+ENV/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Environment / secrets
+.env
+.env.*
+!.env.example
+
+# Logs
+logs/
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Generated model/report/figure artifacts (regenerate via `python main.py`)
+# NOTE: data/raw/*.csv IS tracked on purpose — it's synthetic, non-confidential
+# demo data, and keeping it in the repo lets anyone clone-and-run immediately.
+data/outputs/figures/*.png
+data/outputs/models/*.joblib
+data/outputs/models/*.json
+data/outputs/reports/*.txt
+data/outputs/reports/*.csv
+!data/outputs/figures/.gitkeep
+!data/outputs/models/.gitkeep
+!data/outputs/reports/.gitkeep
+
+# IDE
+.vscode/
+.idea/
+
+# Streamlit
+.streamlit/secrets.toml
+
+# Build artifacts
+build/
+dist/
+*.egg-info/
