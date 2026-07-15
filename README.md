@@ -185,7 +185,8 @@ python main.py --no-figures       # skip PNG generation for a faster run
 
 **Launch the interactive dashboard:**
 ```bash
-streamlit run streamlit_app/app.py
+## 🚀 Live Demo
+🔗 https://finance-operations-analytics-qp9wu8xodgpkt75nhc3yw2.streamlit.app/
 ```
 
 **Explore the SQL layer:**
