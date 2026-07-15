@@ -2,6 +2,8 @@
 
 **End-to-end financial analytics for a SaaS subscription business** — revenue forecasting, churn prediction, RFM segmentation, cohort retention, customer lifetime value, and profitability analysis, delivered as a tested Python package, a 10-page Streamlit app, a full SQL layer, and a Power BI build guide.
 
+## 🚀 Live Demo
+🔗 https://finance-operations-analytics-qp9wu8xodgpkt75nhc3yw2.streamlit.app/
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![Tests](https://img.shields.io/badge/tests-47%20passing-brightgreen)](tests/)
 [![Coverage](https://img.shields.io/badge/coverage-78%25-yellow)](tests/)
